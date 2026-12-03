@@ -14,3 +14,16 @@ updates:
       interval: "monthly"
     labels:
       - "dependencies"
+    ignore:
+      # The minimum Core version is a compatibility policy, not a version update.
+      - dependency-name: "homeassistant"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+      # Update the current test package together with the CI matrix.
+      - dependency-name: "pytest-homeassistant"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
