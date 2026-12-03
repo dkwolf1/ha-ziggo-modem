@@ -46,7 +46,7 @@ jobs:
         include:
           - home_assistant: "2026.7.0"
             requirements: requirements_test_minimum.txt
-          - home_assistant: "2026.11.2"
+          - home_assistant: "2026.12.0"
             requirements: requirements_test.txt
             pip_no_binary: dbus-fast
 
