@@ -51,6 +51,34 @@ async def test_login_payload_supports_password_only_modems(
     await api.async_login()
 
     assert session.post.call_args.kwargs["json"] == expected_payload
+    assert session.post.call_args.kwargs["allow_redirects"] is False
+
+
+async def test_login_rejects_redirect_without_parsing_response():
+    api = make_api()
+    api._session.closed = False
+    response = MagicMock(status=307)
+    response.json = AsyncMock()
+    api._session.post.return_value.__aenter__.return_value = response
+
+    with pytest.raises(ZiggoModemApiError) as error:
+        await api.async_login()
+
+    assert error.value.code == "http_307"
+    assert api._session.post.call_args.kwargs["allow_redirects"] is False
+    response.json.assert_not_awaited()
+
+
+async def test_logout_does_not_follow_redirects():
+    api = make_api()
+    api._session.closed = False
+    api._token = "test-token"
+    api._session.post.return_value.__aenter__.return_value = MagicMock(status=307)
+
+    await api.async_logout()
+
+    assert api._session.post.call_args.kwargs["allow_redirects"] is False
+    assert api._token is None
 
 
 async def test_all_endpoints_succeed():
@@ -142,6 +170,7 @@ async def test_invalid_poll_response_is_an_endpoint_failure(response):
 @pytest.mark.parametrize(
     ("status", "request_error", "json_error", "code"),
     [
+        (307, None, None, "http_307"),
         (503, None, None, "http_503"),
         (200, TimeoutError(), None, "timeout"),
         (200, aiohttp.ClientConnectionError(), None, "network_error"),
@@ -164,3 +193,4 @@ async def test_request_failures_have_safe_codes(status, request_error, json_erro
 
     assert error.value.code == code
     assert "do not expose" not in str(error.value)
+    assert api._session.request.call_args.kwargs["allow_redirects"] is False

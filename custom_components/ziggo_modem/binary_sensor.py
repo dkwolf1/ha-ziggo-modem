@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -288,7 +288,7 @@ class ZiggoModemBinarySensor(ZiggoModemBaseEntity, BinarySensorEntity):
                     self.coordinator.signal_thresholds,
                 )
             return self.entity_description.value_fn(self.coordinator.data)
-        except Exception:
+        except (ArithmeticError, AttributeError, KeyError, TypeError, ValueError):
             return False
 
     @property
@@ -302,7 +302,7 @@ class ZiggoModemBinarySensor(ZiggoModemBaseEntity, BinarySensorEntity):
                 self.coordinator.data,
                 self.coordinator.signal_thresholds,
             )
-        except Exception:
+        except (ArithmeticError, AttributeError, KeyError, TypeError, ValueError):
             return None
 
         reason_codes = analysis["reason_codes"]

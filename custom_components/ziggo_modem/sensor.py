@@ -818,7 +818,7 @@ class ZiggoModemSensor(ZiggoModemBaseEntity, SensorEntity):
                 return self._calculate_delta_rate(value, sample_time)
 
             return value
-        except Exception:
+        except (ArithmeticError, AttributeError, KeyError, TypeError, ValueError):
             return None
 
     def _calculate_delta_rate(
@@ -899,7 +899,7 @@ class ZiggoModemSensor(ZiggoModemBaseEntity, SensorEntity):
                 self.coordinator.language,
                 self.coordinator.signal_thresholds,
             )
-        except Exception:
+        except (ArithmeticError, AttributeError, KeyError, TypeError, ValueError):
             return None
 
         language = self.coordinator.language

@@ -5,8 +5,8 @@ from typing import Any
 
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -62,7 +62,7 @@ class ZiggoModemConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     VERSION = 2
 
-    async def async_step_user(self, user_input=None) -> FlowResult:
+    async def async_step_user(self, user_input=None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -79,7 +79,7 @@ class ZiggoModemConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "invalid_auth"
             except ZiggoModemApiError:
                 errors["base"] = "cannot_connect"
-            except Exception:
+            except Exception:  # noqa: BLE001 - Keep unexpected errors in the setup form.
                 errors["base"] = "unknown"
             finally:
                 await api.async_close()
@@ -135,7 +135,7 @@ class ZiggoModemConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self,
         user_input: dict[str, Any] | None = None,
-    ) -> FlowResult:
+    ) -> ConfigFlowResult:
         """Update the modem address without replacing the config entry."""
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
@@ -164,7 +164,7 @@ class ZiggoModemConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     errors["base"] = "invalid_auth"
                 except ZiggoModemApiError:
                     errors["base"] = "cannot_connect"
-                except Exception:
+                except Exception:  # noqa: BLE001 - Keep unexpected errors in the setup form.
                     errors["base"] = "unknown"
                 finally:
                     await api.async_close()
@@ -192,14 +192,14 @@ class ZiggoModemConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_reauth(
         self,
         entry_data: Mapping[str, Any],
-    ) -> FlowResult:
+    ) -> ConfigFlowResult:
         """Start reauthentication for an existing config entry."""
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
         self,
         user_input: dict[str, Any] | None = None,
-    ) -> FlowResult:
+    ) -> ConfigFlowResult:
         """Validate and store replacement modem credentials."""
         entry = self._get_reauth_entry()
         host = entry.data[CONF_HOST]
@@ -217,7 +217,7 @@ class ZiggoModemConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "invalid_auth"
             except ZiggoModemApiError:
                 errors["base"] = "cannot_connect"
-            except Exception:
+            except Exception:  # noqa: BLE001 - Keep unexpected errors in the setup form.
                 errors["base"] = "unknown"
             finally:
                 await api.async_close()
@@ -265,7 +265,7 @@ class ZiggoModemConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class ZiggoModemOptionsFlow(config_entries.OptionsFlowWithReload):
     """Handle Ziggo Modem options."""
 
-    async def async_step_init(self, user_input=None) -> FlowResult:
+    async def async_step_init(self, user_input=None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
 
         current_scan_interval = self.config_entry.options.get(

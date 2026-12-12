@@ -11,4 +11,3 @@ repos:
     rev: v0.15.14
     hooks:
       - id: ruff-check
-        args: [--fix]
