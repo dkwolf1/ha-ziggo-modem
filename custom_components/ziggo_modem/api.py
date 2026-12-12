@@ -125,6 +125,7 @@ class ZiggoModemApi:
                 json=payload,
                 headers=self._request_headers,
                 timeout=self._timeout,
+                allow_redirects=False,
             ) as response:
                 if response.status in (401, 403):
                     raise ZiggoModemAuthError("Invalid modem credentials")
@@ -166,8 +167,9 @@ class ZiggoModemApi:
                 url,
                 headers=self._auth_headers(),
                 timeout=self._timeout,
+                allow_redirects=False,
             ) as response:
-                if response.status < 400:
+                if 200 <= response.status < 300:
                     _LOGGER.debug("Logout succeeded")
         except aiohttp.ClientError:
             _LOGGER.debug("Logout endpoint failed")
@@ -221,6 +223,7 @@ class ZiggoModemApi:
                 headers=self._auth_headers(),
                 json=json_data,
                 timeout=self._timeout,
+                allow_redirects=False,
             ) as response:
 
                 if response.status in (401, 403) and retry_on_auth:
@@ -238,7 +241,7 @@ class ZiggoModemApi:
                 if response.status in (401, 403):
                     raise ZiggoModemAuthError("Authentication failed")
 
-                if response.status >= 400:
+                if response.status >= 300:
                     raise ZiggoModemApiError(
                         f"{path} failed: HTTP {response.status}",
                         code=f"http_{response.status}",

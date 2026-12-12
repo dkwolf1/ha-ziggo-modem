@@ -15,6 +15,8 @@
 - Run tests with full config-flow coverage: `python -m pytest -q --cov=custom_components.ziggo_modem.config_flow --cov-report=term-missing --cov-fail-under=100`
 - Install pre-commit if needed: `python -m pip install pre-commit`
 - Run all hooks: `pre-commit run --all-files`
+- Ruff reports lint issues without fixing them automatically. Review any
+  optional fixes locally with `ruff check --diff custom_components tests`.
 - Check `git status` afterward; formatting hooks may update files
 - Follow Home Assistant coding standards and test on real hardware if possible
 
